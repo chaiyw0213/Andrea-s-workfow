@@ -1,0 +1,796 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Andrea · MG 工作台</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@300;400;500&family=DM+Sans:wght@300;400;500&family=Noto+Sans+SC:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0;}
+:root{
+  --bg:#f8f9fb;
+  --s0:#ffffff;
+  --s1:#f1f5f9;
+  --s2:#e8edf5;
+  --b0:#e4e8ef;
+  --b1:#cbd5e1;
+  --b2:#94a3b8;
+  --t0:#0f172a;
+  --t1:#475569;
+  --t2:#94a3b8;
+  --blue:#2563eb;
+  --blue-s:rgba(37,99,235,0.08);
+  --blue-b:rgba(37,99,235,0.22);
+  --teal:#0d9488;
+  --teal-s:rgba(13,148,136,0.08);
+  --coral:#e05a3a;
+  --coral-s:rgba(224,90,58,0.08);
+  --amber:#d97706;
+  --amber-s:rgba(217,119,6,0.08);
+  --green:#16a34a;
+  --green-s:rgba(22,163,74,0.08);
+  --violet:#7c3aed;
+  --violet-s:rgba(124,58,237,0.08);
+  --r-xs:4px;--r-sm:6px;--r-md:10px;--r-lg:14px;--r-xl:18px;
+  --sh:0 1px 2px rgba(15,23,42,0.04),0 1px 4px rgba(15,23,42,0.04);
+  --sh-md:0 2px 8px rgba(15,23,42,0.06),0 1px 3px rgba(15,23,42,0.05);
+  --sb:224px;
+  --mono:'DM Mono',monospace;
+  --sans:'DM Sans','Noto Sans SC',system-ui,sans-serif;
+}
+html,body{height:100%;background:var(--bg);color:var(--t0);font-family:var(--sans);font-size:14px;line-height:1.5;}
+.app{display:flex;height:100vh;overflow:hidden;}
+
+/* ── SIDEBAR ── */
+.sb{width:var(--sb);flex-shrink:0;background:var(--s0);border-right:1px solid var(--b0);display:flex;flex-direction:column;overflow:hidden;}
+.sb-head{padding:22px 18px 16px;border-bottom:1px solid var(--b0);}
+.sb-logo{font-family:var(--mono);font-size:13px;font-weight:500;color:var(--t0);letter-spacing:0.04em;}
+.sb-role{font-size:10px;color:var(--t2);margin-top:3px;letter-spacing:0.06em;}
+.sb-date{padding:14px 18px;border-bottom:1px solid var(--b0);}
+.sb-day{font-family:var(--mono);font-size:34px;font-weight:300;color:var(--t0);line-height:1;}
+.sb-di{font-size:11px;color:var(--t2);margin-top:4px;font-family:var(--mono);}
+.sb-nav{flex:1;padding:10px 10px;overflow-y:auto;}
+.nl{font-size:9px;letter-spacing:0.14em;text-transform:uppercase;color:var(--t2);padding:10px 8px 4px;font-family:var(--mono);}
+.ni{display:flex;align-items:center;gap:8px;padding:7px 8px;border-radius:var(--r-sm);cursor:pointer;color:var(--t1);font-size:13px;transition:all .12s;margin-bottom:1px;border:1px solid transparent;user-select:none;}
+.ni:hover{background:var(--s1);color:var(--t0);}
+.ni.on{background:var(--blue-s);color:var(--blue);border-color:var(--blue-b);}
+.ni .ico{width:15px;text-align:center;font-size:13px;flex-shrink:0;}
+.nbadge{margin-left:auto;font-family:var(--mono);font-size:9px;padding:1px 6px;border-radius:8px;background:var(--s1);color:var(--t2);}
+.ni.on .nbadge{background:var(--blue-b);color:var(--blue);}
+
+
+/* ── MAIN ── */
+.main{flex:1;display:flex;flex-direction:column;overflow:hidden;min-width:0;}
+.topbar{display:flex;align-items:center;gap:12px;padding:13px 24px;background:var(--s0);border-bottom:1px solid var(--b0);flex-shrink:0;}
+.tb-title{font-size:15px;font-weight:500;flex:1;color:var(--t0);letter-spacing:0.01em;}
+.tb-sub{font-size:11px;color:var(--t2);font-family:var(--mono);}
+.btn{display:inline-flex;align-items:center;gap:5px;padding:6px 12px;border-radius:var(--r-sm);border:1px solid var(--b0);background:var(--s0);color:var(--t1);font-size:12px;font-family:var(--mono);cursor:pointer;transition:all .12s;white-space:nowrap;}
+.btn:hover{background:var(--s1);border-color:var(--b1);color:var(--t0);}
+.btn-p{background:var(--blue-s);border-color:var(--blue-b);color:var(--blue);}
+.btn-p:hover{background:rgba(37,99,235,.14);}
+.btn-sm{padding:4px 9px;font-size:11px;}
+.btn-d{color:var(--coral);border-color:var(--coral-s);background:var(--coral-s);}
+.content{flex:1;overflow-y:auto;padding:22px 24px;}
+.panel{display:none;animation:fi .16s ease;}
+.panel.on{display:block;}
+@keyframes fi{from{opacity:0;transform:translateY(3px)}to{opacity:1;transform:translateY(0)}}
+
+/* ── SHARED ── */
+.card{background:var(--s0);border:1px solid var(--b0);border-radius:var(--r-lg);padding:18px 20px;box-shadow:var(--sh);margin-bottom:14px;}
+.sec{font-size:12px;font-weight:500;color:var(--t1);margin-bottom:12px;display:flex;align-items:center;gap:7px;letter-spacing:0.02em;}
+.sec::before{content:'';display:block;width:3px;height:12px;border-radius:2px;background:var(--blue);flex-shrink:0;}
+.tag{display:inline-block;font-size:10px;font-family:var(--mono);padding:2px 7px;border-radius:var(--r-xs);border:1px solid;}
+.tag-content{background:var(--violet-s);color:var(--violet);border-color:rgba(124,58,237,.2);}
+.tag-social{background:var(--amber-s);color:var(--amber);border-color:rgba(217,119,6,.2);}
+.tag-live{background:var(--coral-s);color:var(--coral);border-color:rgba(224,90,58,.2);}
+.tag-client{background:var(--teal-s);color:var(--teal);border-color:rgba(13,148,136,.2);}
+.tag-kol{background:var(--green-s);color:var(--green);border-color:rgba(22,163,74,.2);}
+input[type=text],input[type=date],textarea,select{
+  background:var(--s0);border:1px solid var(--b1);border-radius:var(--r-sm);
+  padding:7px 10px;font-size:13px;font-family:var(--sans);color:var(--t0);
+  width:100%;outline:none;transition:border-color .12s,box-shadow .12s;
+}
+input:focus,textarea:focus,select:focus{border-color:var(--blue);box-shadow:0 0 0 3px var(--blue-s);}
+textarea{resize:vertical;line-height:1.6;}
+.pbar{height:4px;background:var(--s2);border-radius:2px;overflow:hidden;margin-top:7px;}
+.pfill{height:100%;border-radius:2px;transition:width .3s ease;}
+::-webkit-scrollbar{width:4px;}
+::-webkit-scrollbar-thumb{background:var(--b1);border-radius:2px;}
+
+/* ── DASHBOARD ── */
+.sg{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-bottom:16px;}
+.sc{background:var(--s0);border:1px solid var(--b0);border-radius:var(--r-md);padding:14px 16px;box-shadow:var(--sh);}
+.sc-lbl{font-size:10px;color:var(--t2);font-family:var(--mono);letter-spacing:0.08em;text-transform:uppercase;margin-bottom:7px;}
+.sc-num{font-family:var(--mono);font-size:26px;font-weight:300;color:var(--t0);line-height:1;}
+.sc-sub{font-size:11px;color:var(--t2);margin-top:4px;}
+.dg{display:grid;grid-template-columns:1fr 1fr;gap:14px;}
+.dg-full{grid-column:1/-1;}
+
+/* ── TODO ── */
+.ttabs{display:flex;gap:0;margin-bottom:16px;border-bottom:1px solid var(--b0);}
+.ttab{padding:7px 14px;font-size:12px;font-family:var(--mono);cursor:pointer;color:var(--t2);border-bottom:2px solid transparent;margin-bottom:-1px;transition:all .12s;user-select:none;}
+.ttab:hover{color:var(--t0);}
+.ttab.on{color:var(--blue);border-bottom-color:var(--blue);}
+.tadd{display:flex;gap:8px;margin-bottom:16px;}
+.titem{display:flex;align-items:center;gap:9px;padding:9px 12px;border-radius:var(--r-sm);border:1px solid var(--b0);background:var(--s0);transition:all .12s;margin-bottom:2px;}
+.titem:hover{border-color:var(--b1);box-shadow:var(--sh);}
+.titem.tdone{opacity:.45;}
+.cc{width:16px;height:16px;border-radius:50%;border:1.5px solid var(--b1);flex-shrink:0;cursor:pointer;transition:all .12s;display:flex;align-items:center;justify-content:center;}
+.cc.ck{background:var(--teal);border-color:var(--teal);}
+.cc.ck::after{content:'✓';color:#fff;font-size:8px;font-weight:700;}
+.tt{font-size:13px;color:var(--t0);flex:1;}
+.tt.td{text-decoration:line-through;color:var(--t2);}
+.tmeta{display:flex;gap:7px;margin-top:3px;align-items:center;}
+.tdate{font-size:10px;font-family:var(--mono);color:var(--t2);}
+.tdel{color:var(--t2);cursor:pointer;font-size:15px;padding:2px 4px;border-radius:3px;transition:all .12s;line-height:1;}
+.tdel:hover{color:var(--coral);background:var(--coral-s);}
+
+/* ── KANBAN ── */
+.kb{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;}
+.kbc{background:var(--s1);border-radius:var(--r-lg);padding:12px;border:1px solid var(--b0);}
+.kbch{display:flex;align-items:center;gap:7px;margin-bottom:10px;}
+.kbct{font-size:11px;font-weight:500;color:var(--t1);font-family:var(--mono);letter-spacing:0.04em;}
+.kbcc{font-family:var(--mono);font-size:10px;padding:1px 7px;border-radius:8px;background:var(--s0);border:1px solid var(--b0);color:var(--t2);}
+.kcard{background:var(--s0);border:1px solid var(--b0);border-radius:var(--r-md);padding:11px 13px;margin-bottom:7px;box-shadow:var(--sh);transition:box-shadow .12s,transform .12s;}
+.kcard:hover{box-shadow:var(--sh-md);transform:translateY(-1px);}
+.kct{font-size:13px;color:var(--t0);margin-bottom:8px;line-height:1.4;}
+.kcf{display:flex;justify-content:space-between;align-items:center;}
+.kadd{border:1px dashed var(--b1);border-radius:var(--r-md);padding:8px;text-align:center;font-size:12px;color:var(--t2);cursor:pointer;transition:all .12s;}
+.kadd:hover{border-color:var(--blue-b);color:var(--blue);background:var(--blue-s);}
+
+/* ── PROJECTS ── */
+.plist{display:flex;flex-direction:column;gap:12px;}
+.pcard{background:var(--s0);border:1px solid var(--b0);border-radius:var(--r-lg);padding:18px 20px;box-shadow:var(--sh);}
+.ph{display:flex;align-items:center;gap:10px;margin-bottom:10px;}
+.pname{font-size:15px;font-weight:500;flex:1;color:var(--t0);}
+.ppct{font-family:var(--mono);font-size:12px;color:var(--blue);}
+.pdesc{font-size:12px;color:var(--t1);margin-bottom:12px;line-height:1.6;}
+.psteps{display:flex;flex-direction:column;gap:5px;margin-bottom:12px;}
+.psi{display:flex;align-items:center;gap:8px;font-size:12px;color:var(--t1);}
+.psc{width:13px;height:13px;border-radius:3px;border:1.5px solid var(--b1);cursor:pointer;flex-shrink:0;display:flex;align-items:center;justify-content:center;transition:all .12s;}
+.psc.ck{background:var(--teal);border-color:var(--teal);}
+.psc.ck::after{content:'✓';color:#fff;font-size:8px;font-weight:700;}
+.psl.ck{text-decoration:line-through;color:var(--t2);}
+.pmeta{display:flex;gap:10px;font-size:11px;color:var(--t2);font-family:var(--mono);}
+
+/* ── KOL ── */
+.kgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:12px;}
+.kcard2{background:var(--s0);border:1px solid var(--b0);border-radius:var(--r-lg);padding:16px 18px;box-shadow:var(--sh);}
+.kh{display:flex;align-items:flex-start;gap:11px;margin-bottom:11px;}
+.kav{width:38px;height:38px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:500;font-family:var(--mono);flex-shrink:0;}
+.kn{font-size:14px;font-weight:500;color:var(--t0);}
+.kpl{font-size:11px;color:var(--t2);margin-top:2px;font-family:var(--mono);}
+.kst{font-size:10px;font-family:var(--mono);padding:2px 8px;border-radius:8px;}
+.s-contact{background:var(--violet-s);color:var(--violet);}
+.s-nego{background:var(--amber-s);color:var(--amber);}
+.s-confirm{background:var(--teal-s);color:var(--teal);}
+.s-done{background:var(--s1);color:var(--t2);}
+.s-pending{background:var(--coral-s);color:var(--coral);}
+.kdet{display:flex;flex-direction:column;gap:4px;font-size:12px;color:var(--t1);}
+.krow{display:flex;gap:6px;}
+.kkey{color:var(--t2);width:52px;flex-shrink:0;font-family:var(--mono);font-size:10px;margin-top:1px;}
+.knote{font-size:11px;color:var(--t2);margin-top:9px;padding-top:9px;border-top:1px solid var(--b0);line-height:1.5;}
+.kadd2{background:var(--s0);border:1px dashed var(--b1);border-radius:var(--r-lg);padding:16px 18px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:7px;cursor:pointer;transition:all .12s;min-height:150px;}
+.kadd2:hover{border-color:var(--blue-b);background:var(--blue-s);}
+
+/* ── CALENDAR ── */
+.calh{display:flex;align-items:center;gap:10px;margin-bottom:16px;}
+.calm{font-size:16px;font-weight:500;color:var(--t0);}
+.calgrid{display:grid;grid-template-columns:repeat(7,1fr);gap:3px;}
+.cdn{text-align:center;font-size:10px;font-family:var(--mono);color:var(--t2);letter-spacing:0.05em;padding:5px 0;text-transform:uppercase;}
+.ccell{background:var(--s0);border:1px solid var(--b0);border-radius:var(--r-sm);padding:6px;min-height:72px;cursor:pointer;transition:all .12s;}
+.ccell:hover{border-color:var(--blue-b);background:var(--blue-s);}
+.ccell.today{border-color:var(--blue);}
+.ccell.om{opacity:.3;}
+.cnum{font-family:var(--mono);font-size:10px;color:var(--t1);margin-bottom:3px;}
+.ccell.today .cnum{color:var(--blue);font-weight:500;}
+.cev{font-size:9px;padding:1px 4px;border-radius:3px;margin-bottom:2px;line-height:1.5;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.ev-tiktok{background:var(--violet-s);color:var(--violet);}
+.ev-ig{background:var(--coral-s);color:var(--coral);}
+.ev-live{background:var(--teal-s);color:var(--teal);}
+.ev-kol{background:var(--green-s);color:var(--green);}
+
+/* ── OKR ── */
+.okrsec{margin-bottom:22px;}
+.okrp{font-family:var(--mono);font-size:10px;color:var(--t2);letter-spacing:0.1em;text-transform:uppercase;margin-bottom:9px;}
+.obj{background:var(--s0);border:1px solid var(--b0);border-radius:var(--r-lg);padding:18px 20px;box-shadow:var(--sh);margin-bottom:10px;}
+.ot{font-size:15px;font-weight:500;color:var(--t0);margin-bottom:3px;}
+.op{font-family:var(--mono);font-size:12px;color:var(--blue);margin-bottom:9px;}
+.krlist{display:flex;flex-direction:column;gap:7px;}
+.kri{display:flex;align-items:center;gap:9px;}
+.krl{font-size:12px;color:var(--t1);flex:1;}
+.krbar{width:80px;height:3px;background:var(--s2);border-radius:2px;overflow:hidden;flex-shrink:0;}
+.krfill{height:100%;border-radius:2px;background:var(--teal);transition:width .3s;}
+.krp{font-family:var(--mono);font-size:10px;color:var(--t2);width:26px;text-align:right;flex-shrink:0;}
+input[type=range]{width:64px;accent-color:var(--blue);}
+
+/* ── DIARY ── */
+.dlayout{display:grid;grid-template-columns:200px 1fr;gap:18px;}
+.dlist{border-right:1px solid var(--b0);padding-right:12px;}
+.ddi{padding:9px 10px;border-radius:var(--r-sm);cursor:pointer;transition:all .12s;margin-bottom:2px;border:1px solid transparent;}
+.ddi:hover{background:var(--s1);}
+.ddi.on{background:var(--blue-s);border-color:var(--blue-b);}
+.ddbig{font-family:var(--mono);font-size:20px;font-weight:300;color:var(--t0);}
+.ddsub{font-size:10px;color:var(--t2);font-family:var(--mono);margin-top:2px;}
+.ddi.on .ddbig{color:var(--blue);}
+.dsnip{font-size:11px;color:var(--t2);margin-top:3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.ded{display:flex;flex-direction:column;gap:13px;}
+.dedate{font-size:18px;font-weight:500;color:var(--t0);}
+.mrow{display:flex;gap:7px;align-items:center;flex-wrap:wrap;}
+.mlbl{font-size:11px;color:var(--t2);font-family:var(--mono);}
+.mbtn{padding:4px 10px;border-radius:12px;font-size:12px;border:1px solid var(--b0);background:var(--s0);cursor:pointer;transition:all .12s;}
+.mbtn.on{border-color:var(--blue-b);background:var(--blue-s);color:var(--blue);}
+.dslbl{font-size:10px;font-family:var(--mono);color:var(--t2);letter-spacing:0.07em;text-transform:uppercase;margin-bottom:5px;}
+
+/* ── MODAL ── */
+.ov{display:none;position:fixed;inset:0;background:rgba(15,23,42,.3);z-index:100;align-items:center;justify-content:center;}
+.ov.open{display:flex;}
+.modal{background:var(--s0);border:1px solid var(--b0);border-radius:var(--r-xl);padding:24px 26px;width:460px;max-width:95vw;box-shadow:var(--sh-md);animation:fi .16s ease;}
+.modal h3{font-size:16px;font-weight:500;color:var(--t0);margin-bottom:16px;}
+.fr{margin-bottom:11px;}
+.fl{font-size:10px;font-family:var(--mono);color:var(--t2);text-transform:uppercase;letter-spacing:0.07em;margin-bottom:5px;}
+.fr2{display:grid;grid-template-columns:1fr 1fr;gap:10px;}
+.mf{display:flex;justify-content:flex-end;gap:8px;margin-top:16px;padding-top:13px;border-top:1px solid var(--b0);}
+</style>
+</head>
+<body>
+<div class="app">
+
+<!-- SIDEBAR -->
+<div class="sb">
+  <div class="sb-head">
+    <div class="sb-logo">ANDREA / MG</div>
+    <div class="sb-role">Operations · Marketing Manager</div>
+  </div>
+  <div class="sb-date">
+    <div class="sb-day" id="sDay"></div>
+    <div class="sb-di" id="sDI"></div>
+  </div>
+  <nav class="sb-nav">
+    <div class="nl">Overview</div>
+    <div class="ni on" onclick="sw('dashboard',this)"><span class="ico">◈</span>今日看板</div>
+    <div class="nl">Work</div>
+    <div class="ni" onclick="sw('todo',this)"><span class="ico">◻</span>待办清单<span class="nbadge" id="nb-t">0</span></div>
+    <div class="ni" onclick="sw('kanban',this)"><span class="ico">⊞</span>任务看板</div>
+    <div class="ni" onclick="sw('projects',this)"><span class="ico">◈</span>项目进度<span class="nbadge" id="nb-p">0</span></div>
+    <div class="nl">Content</div>
+    <div class="ni" onclick="sw('calendar',this)"><span class="ico">⊟</span>内容日历</div>
+    <div class="ni" onclick="sw('kol',this)"><span class="ico">◎</span>KOL 管理<span class="nbadge" id="nb-k">0</span></div>
+    <div class="nl">Planning</div>
+    <div class="ni" onclick="sw('okr',this)"><span class="ico">◈</span>目标 OKR</div>
+    <div class="ni" onclick="sw('diary',this)"><span class="ico">◁</span>工作日记</div>
+  </nav>
+
+</div>
+
+<!-- MAIN -->
+<div class="main">
+  <div class="topbar">
+    <div class="tb-title" id="pTitle">今日看板</div>
+    <div class="tb-sub" id="tSub"></div>
+    <button class="btn btn-p" id="tBtn" onclick="tAct()" style="display:none">+ 新建</button>
+  </div>
+  <div class="content">
+
+    <!-- DASHBOARD -->
+    <div class="panel on" id="panel-dashboard">
+      <div class="sg">
+        <div class="sc"><div class="sc-lbl">待办未完成</div><div class="sc-num" id="ds-t">—</div><div class="sc-sub">项任务</div></div>
+        <div class="sc"><div class="sc-lbl">进行中项目</div><div class="sc-num" id="ds-p">—</div><div class="sc-sub">个项目</div></div>
+        <div class="sc"><div class="sc-lbl">KOL 联系人</div><div class="sc-num" id="ds-k">—</div><div class="sc-sub">位</div></div>
+        <div class="sc"><div class="sc-lbl">OKR 完成率</div><div class="sc-num" id="ds-o">—</div><div class="sc-sub">平均</div></div>
+      </div>
+      <div class="dg">
+        <div class="card"><div class="sec">今日待办（前5）</div><div id="dsh-t"></div></div>
+        <div class="card"><div class="sec">每日工作流</div><div id="dsh-f"></div></div>
+        <div class="card dg-full"><div class="sec">项目进度总览</div><div id="dsh-p"></div></div>
+      </div>
+    </div>
+
+    <!-- TODO -->
+    <div class="panel" id="panel-todo">
+      <div class="ttabs">
+        <div class="ttab on" onclick="swTab('date',this)">按日期</div>
+        <div class="ttab" onclick="swTab('cat',this)">按职责</div>
+        <div class="ttab" onclick="swTab('all',this)">全部</div>
+      </div>
+      <div class="tadd">
+        <input type="text" id="ti" placeholder="添加新待办…" style="flex:1" onkeydown="if(event.key==='Enter')addTodo()">
+        <select id="tc" style="width:112px"><option value="content">内容管理</option><option value="social">社媒监控</option><option value="live">直播执行</option><option value="client">甲方汇报</option><option value="kol">KOL协调</option></select>
+        <select id="tp" style="width:78px"><option value="high">🔴 高</option><option value="mid" selected>🟡 中</option><option value="low">⚪ 低</option></select>
+        <input type="date" id="td" style="width:132px">
+        <button class="btn btn-p" onclick="addTodo()">+ 添加</button>
+      </div>
+      <div id="todo-list"></div>
+    </div>
+
+    <!-- KANBAN -->
+    <div class="panel" id="panel-kanban">
+      <div class="kb">
+        <div class="kbc"><div class="kbch"><span class="kbct">待处理</span><span class="kbcc" id="kc-t">0</span></div><div id="kb-todo"></div><div class="kadd" onclick="openKM('todo')">+ 添加卡片</div></div>
+        <div class="kbc"><div class="kbch"><span class="kbct">进行中</span><span class="kbcc" id="kc-d">0</span></div><div id="kb-doing"></div><div class="kadd" onclick="openKM('doing')">+ 添加卡片</div></div>
+        <div class="kbc"><div class="kbch"><span class="kbct">已完成</span><span class="kbcc" id="kc-dn">0</span></div><div id="kb-done"></div><div class="kadd" onclick="openKM('done')">+ 添加卡片</div></div>
+      </div>
+    </div>
+
+    <!-- PROJECTS -->
+    <div class="panel" id="panel-projects"><div class="plist" id="proj-list"></div></div>
+
+    <!-- KOL -->
+    <div class="panel" id="panel-kol"><div class="kgrid" id="kol-grid"></div></div>
+
+    <!-- CALENDAR -->
+    <div class="panel" id="panel-calendar">
+      <div class="calh">
+        <button class="btn btn-sm" onclick="calPrev()">← 上月</button>
+        <div class="calm" id="calM"></div>
+        <button class="btn btn-sm" onclick="calNext()">下月 →</button>
+        <div style="flex:1"></div>
+        <button class="btn btn-p btn-sm" onclick="openCalM()">+ 添加内容</button>
+      </div>
+      <div class="calgrid">
+        <div class="cdn">MON</div><div class="cdn">TUE</div><div class="cdn">WED</div>
+        <div class="cdn">THU</div><div class="cdn">FRI</div><div class="cdn">SAT</div><div class="cdn">SUN</div>
+      </div>
+      <div class="calgrid" id="cal-body" style="margin-top:3px"></div>
+    </div>
+
+    <!-- OKR -->
+    <div class="panel" id="panel-okr"><div id="okr-wrap"></div></div>
+
+    <!-- DIARY -->
+    <div class="panel" id="panel-diary">
+      <div class="dlayout">
+        <div class="dlist" id="d-list"></div>
+        <div class="ded" id="d-editor"></div>
+      </div>
+    </div>
+
+  </div>
+</div>
+</div>
+
+<!-- MODALS -->
+<div class="ov" id="m-kanban"><div class="modal">
+  <h3>新建看板卡片</h3>
+  <div class="fr"><div class="fl">任务标题</div><input type="text" id="kbt" placeholder="描述任务内容…"></div>
+  <div class="fr2">
+    <div class="fr"><div class="fl">分类</div><select id="kbc"><option value="content">内容管理</option><option value="social">社媒</option><option value="live">直播</option><option value="client">甲方</option><option value="kol">KOL</option></select></div>
+    <div class="fr"><div class="fl">截止日期</div><input type="date" id="kbd"></div>
+  </div>
+  <div class="mf"><button class="btn" onclick="cm('m-kanban')">取消</button><button class="btn btn-p" onclick="addKB()">添加</button></div>
+</div></div>
+
+<div class="ov" id="m-project"><div class="modal">
+  <h3>新建项目</h3>
+  <div class="fr"><div class="fl">项目名称</div><input type="text" id="pn" placeholder="项目名称…"></div>
+  <div class="fr"><div class="fl">项目描述</div><input type="text" id="pd" placeholder="简要描述…"></div>
+  <div class="fr"><div class="fl">里程碑（每行一个）</div><textarea id="ps" rows="4" placeholder="内容制作&#10;审核发布&#10;数据汇报"></textarea></div>
+  <div class="fr2">
+    <div class="fr"><div class="fl">开始日期</div><input type="date" id="pst"></div>
+    <div class="fr"><div class="fl">截止日期</div><input type="date" id="pen"></div>
+  </div>
+  <div class="mf"><button class="btn" onclick="cm('m-project')">取消</button><button class="btn btn-p" onclick="addProj()">创建</button></div>
+</div></div>
+
+<div class="ov" id="m-kol"><div class="modal">
+  <h3>添加 KOL</h3>
+  <div class="fr2">
+    <div class="fr"><div class="fl">KOL 名称</div><input type="text" id="kn" placeholder="昵称 / 真实姓名"></div>
+    <div class="fr"><div class="fl">平台</div><select id="kp"><option>TikTok</option><option>Instagram</option><option>小红书</option><option>微博</option><option>YouTube</option></select></div>
+  </div>
+  <div class="fr2">
+    <div class="fr"><div class="fl">粉丝量</div><input type="text" id="kf" placeholder="如：50w"></div>
+    <div class="fr"><div class="fl">合作状态</div><select id="ks"><option value="contact">已联系</option><option value="nego">洽谈中</option><option value="confirm">已确认</option><option value="done">完成</option><option value="pending">待跟进</option></select></div>
+  </div>
+  <div class="fr"><div class="fl">合作内容</div><input type="text" id="kb2" placeholder="合作形式简述…"></div>
+  <div class="fr"><div class="fl">备注</div><textarea id="kno" rows="2" placeholder="沟通记录…"></textarea></div>
+  <div class="mf"><button class="btn" onclick="cm('m-kol')">取消</button><button class="btn btn-p" onclick="addKol()">添加</button></div>
+</div></div>
+
+<div class="ov" id="m-cal"><div class="modal">
+  <h3>添加内容排期</h3>
+  <div class="fr"><div class="fl">内容标题</div><input type="text" id="ct" placeholder="内容标题…"></div>
+  <div class="fr2">
+    <div class="fr"><div class="fl">平台</div><select id="cty"><option value="ev-tiktok">TikTok</option><option value="ev-ig">Instagram</option><option value="ev-live">直播</option><option value="ev-kol">KOL内容</option></select></div>
+    <div class="fr"><div class="fl">日期</div><input type="date" id="cd"></div>
+  </div>
+  <div class="mf"><button class="btn" onclick="cm('m-cal')">取消</button><button class="btn btn-p" onclick="addCal()">添加</button></div>
+</div></div>
+
+<div class="ov" id="m-okr"><div class="modal">
+  <h3>设定目标 Objective</h3>
+  <div class="fr"><div class="fl">目标标题</div><input type="text" id="oo" placeholder="本周/本月核心目标…"></div>
+  <div class="fr"><div class="fl">关键结果（每行一个）</div><textarea id="okrs" rows="4" placeholder="完成10条TikTok内容上传&#10;联系5位KOL&#10;提交双周汇报PPT"></textarea></div>
+  <div class="fr"><div class="fl">周期</div><select id="opr"><option value="本周">本周</option><option value="本月">本月</option><option value="本季度">本季度</option></select></div>
+  <div class="mf"><button class="btn" onclick="cm('m-okr')">取消</button><button class="btn btn-p" onclick="addOkr()">创建</button></div>
+</div></div>
+
+<script>
+const K={t:'mg_todos',kb:'mg_kanban',p:'mg_projects',k:'mg_kols',c:'mg_cal',o:'mg_okrs',d:'mg_diary'};
+const ld=k=>{try{return JSON.parse(localStorage.getItem(K[k]))||[];}catch(e){return[];}};
+const sv=(k,v)=>localStorage.setItem(K[k],JSON.stringify(v));
+let todos=ld('t'),kanban=ld('kb'),projs=ld('p'),kols=ld('k'),calEvs=ld('c'),okrs=ld('o'),diary=ld('d');
+const today=new Date();
+const pad=n=>String(n).padStart(2,'0');
+const fd=d=>`${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`;
+const tStr=fd(today);
+const DZH=['周日','周一','周二','周三','周四','周五','周六'];
+const MZH=['一月','二月','三月','四月','五月','六月','七月','八月','九月','十月','十一月','十二月'];
+const esc=s=>String(s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+const catL=c=>({content:'内容',social:'社媒',live:'直播',client:'甲方',kol:'KOL'}[c]||c);
+const stsL={contact:'已联系',nego:'洽谈中',confirm:'已确认',done:'完成',pending:'待跟进'};
+const priC={high:'var(--coral)',mid:'var(--amber)',low:'var(--t2)'};
+
+function initDate(){
+  document.getElementById('sDay').textContent=today.getDate();
+  document.getElementById('sDI').textContent=`${today.getFullYear()}.${pad(today.getMonth()+1)}  ${DZH[today.getDay()]}`;
+  document.getElementById('tSub').textContent=`${today.getFullYear()}年${today.getMonth()+1}月${today.getDate()}日 ${DZH[today.getDay()]}`;
+}
+
+const PM={dashboard:{t:'今日看板',a:'none'},todo:{t:'待办清单',a:'todo'},kanban:{t:'任务看板',a:'kanban'},
+  projects:{t:'项目进度',a:'project'},kol:{t:'KOL 管理',a:'kol'},calendar:{t:'内容日历',a:'cal'},okr:{t:'目标 OKR',a:'okr'},diary:{t:'工作日记',a:'diary'}};
+let curP='dashboard',curKC='todo';
+
+function sw(id,el){
+  document.querySelectorAll('.panel').forEach(p=>p.classList.remove('on'));
+  document.querySelectorAll('.ni').forEach(n=>n.classList.remove('on'));
+  document.getElementById('panel-'+id).classList.add('on');
+  el.classList.add('on');curP=id;
+  const m=PM[id];document.getElementById('pTitle').textContent=m.t;
+  const b=document.getElementById('tBtn');b.style.display=m.a==='none'?'none':'';
+  render(id);
+}
+function tAct(){
+  const a=PM[curP].a;
+  if(a==='todo')document.getElementById('ti').focus();
+  else if(a==='project')om('m-project');
+  else if(a==='kol')om('m-kol');
+  else if(a==='cal')openCalM();
+  else if(a==='okr')om('m-okr');
+  else if(a==='kanban')openKM('todo');
+  else if(a==='diary')newDiary();
+}
+function render(id){
+  if(id==='dashboard')renderDash();
+  if(id==='todo')renderTodos();
+  if(id==='kanban')renderKanban();
+  if(id==='projects')renderProjs();
+  if(id==='kol')renderKols();
+  if(id==='calendar')renderCal();
+  if(id==='okr')renderOkr();
+  if(id==='diary')renderDiary();
+  badges();
+}
+
+/* DASHBOARD */
+function renderDash(){
+  const pend=todos.filter(t=>!t.done).length;
+  const actP=projs.filter(p=>p.pct<100).length;
+  const okrAvg=okrs.length?Math.round(okrs.reduce((s,o)=>s+calcOP(o),0)/okrs.length):null;
+  document.getElementById('ds-t').textContent=pend;
+  document.getElementById('ds-p').textContent=actP;
+  document.getElementById('ds-k').textContent=kols.length;
+  document.getElementById('ds-o').textContent=okrAvg!==null?okrAvg+'%':'—';
+  const top5=todos.filter(t=>!t.done).slice(0,5);
+  document.getElementById('dsh-t').innerHTML=top5.length?top5.map(t=>`
+    <div style="display:flex;align-items:center;gap:9px;padding:7px 0;border-bottom:1px solid var(--b0)">
+      <div style="width:4px;height:4px;border-radius:50%;background:${priC[t.priority]||priC.mid};flex-shrink:0"></div>
+      <div style="font-size:13px;flex:1;color:var(--t0)">${esc(t.title)}</div>
+      <span class="tag tag-${t.cat||'content'}" style="font-size:9px">${catL(t.cat)}</span>
+    </div>`).join(''):'<div style="color:var(--t2);font-size:12px;padding:6px 0">今日暂无待办 ✓</div>';
+  const flow=[
+    {t:'09:00–10:00',n:'社媒监控',d:'巡查评论与私信',c:'var(--amber)'},
+    {t:'10:00–12:00',n:'内容管理',d:'核对日历 / 上传检查',c:'var(--violet)'},
+    {t:'13:00–15:00',n:'甲方协调',d:'整理数据 / 更新PPT',c:'var(--teal)'},
+    {t:'15:00–17:00',n:'KOL & 直播',d:'联系KOL / 调度PA',c:'var(--green)'},
+    {t:'17:00–18:00',n:'收尾复盘',d:'更新看板 / 明日计划',c:'var(--blue)'},
+  ];
+  document.getElementById('dsh-f').innerHTML=flow.map(f=>`
+    <div style="display:flex;gap:9px;align-items:flex-start;padding:7px 0;border-bottom:1px solid var(--b0)">
+      <div style="font-family:var(--mono);font-size:9px;color:var(--t2);width:72px;flex-shrink:0;padding-top:2px">${f.t}</div>
+      <div style="width:2px;height:32px;border-radius:2px;background:${f.c};flex-shrink:0;margin-top:2px"></div>
+      <div><div style="font-size:12px;font-weight:500;color:var(--t0)">${f.n}</div><div style="font-size:11px;color:var(--t2);margin-top:1px">${f.d}</div></div>
+    </div>`).join('');
+  document.getElementById('dsh-p').innerHTML=projs.length?`<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:14px">${projs.map(p=>`
+    <div>
+      <div style="display:flex;justify-content:space-between;margin-bottom:4px">
+        <span style="font-size:13px;color:var(--t0)">${esc(p.name)}</span>
+        <span style="font-family:var(--mono);font-size:11px;color:var(--blue)">${p.pct}%</span>
+      </div>
+      <div class="pbar"><div class="pfill" style="width:${p.pct}%;background:${p.pct===100?'var(--teal)':'var(--blue)'}"></div></div>
+    </div>`).join('')}</div>`:'<div style="color:var(--t2);font-size:12px">暂无项目，前往「项目进度」创建</div>';
+}
+
+/* TODO */
+let tabMode='date';
+const CAT=['content','social','live','client','kol'];
+function swTab(m,el){tabMode=m;document.querySelectorAll('.ttab').forEach(t=>t.classList.remove('on'));el.classList.add('on');renderTodos();}
+function renderTodos(){
+  const el=document.getElementById('todo-list');
+  if(!todos.length){el.innerHTML='<div style="color:var(--t2);font-size:13px;padding:20px 0;text-align:center">暂无待办事项</div>';return;}
+  if(tabMode==='date'){
+    const g={};
+    todos.forEach(t=>{const k=t.date||'无日期';if(!g[k])g[k]=[];g[k].push(t);});
+    const sk=Object.keys(g).sort((a,b)=>a==='无日期'?1:b==='无日期'?-1:a<b?-1:1);
+    el.innerHTML=sk.map(k=>`<div style="margin-bottom:14px">
+      <div style="font-family:var(--mono);font-size:10px;color:var(--t2);letter-spacing:0.07em;margin-bottom:5px;padding:3px 0;border-bottom:1px solid var(--b0)">${k==='无日期'?'无截止日期':k}${k===tStr?' · 今天':''}</div>
+      ${g[k].map(t=>tHTML(t)).join('')}</div>`).join('');
+  }else if(tabMode==='cat'){
+    el.innerHTML=CAT.map(c=>{const its=todos.filter(t=>t.cat===c);if(!its.length)return '';
+      return `<div style="margin-bottom:14px"><div style="margin-bottom:5px"><span class="tag tag-${c}">${catL(c)}</span></div>${its.map(t=>tHTML(t)).join('')}</div>`;}).join('');
+  }else{el.innerHTML=todos.map(t=>tHTML(t)).join('');}
+}
+function tHTML(t){return `<div class="titem ${t.done?'tdone':''}">
+  <div class="cc ${t.done?'ck':''}" onclick="togT('${t.id}')"></div>
+  <div style="width:4px;height:4px;border-radius:50%;background:${priC[t.priority]||priC.mid};flex-shrink:0;margin-top:5px"></div>
+  <div style="flex:1">
+    <div class="tt ${t.done?'td':''}">${esc(t.title)}</div>
+    <div class="tmeta"><span class="tag tag-${t.cat}">${catL(t.cat)}</span>${t.date?`<span class="tdate">${t.date}</span>`:''}</div>
+  </div>
+  <div class="tdel" onclick="delT('${t.id}')">×</div>
+</div>`;}
+function addTodo(){const v=document.getElementById('ti').value.trim();if(!v)return;
+  todos.unshift({id:Date.now()+'',title:v,cat:document.getElementById('tc').value,priority:document.getElementById('tp').value,date:document.getElementById('td').value,done:false});
+  sv('t',todos);document.getElementById('ti').value='';renderTodos();badges();renderDash();}
+function togT(id){const t=todos.find(t=>t.id===id);if(t){t.done=!t.done;sv('t',todos);renderTodos();badges();renderDash();}}
+function delT(id){todos=todos.filter(t=>t.id!==id);sv('t',todos);renderTodos();badges();}
+
+/* KANBAN */
+function renderKanban(){
+  const c={todo:[],doing:[],done:[]};
+  kanban.forEach(x=>(c[x.col]||c.todo).push(x));
+  ['todo','doing','done'].forEach(col=>{
+    document.getElementById('kb-'+col).innerHTML=c[col].map(x=>kbHTML(x)).join('');
+    document.getElementById('kc-'+(col==='todo'?'t':col==='doing'?'d':'dn')).textContent=c[col].length;
+  });
+}
+function kbHTML(c){return `<div class="kcard">
+  <div class="kct">${esc(c.title)}</div>
+  <div class="kcf">
+    <span class="tag tag-${c.cat}">${catL(c.cat)}</span>
+    <div style="display:flex;gap:4px">
+      ${c.col!=='done'?`<div class="btn btn-sm" onclick="mvKB('${c.id}','${c.col==='todo'?'doing':'done'}')">→</div>`:''}
+      <div class="btn btn-sm btn-d" onclick="delKB('${c.id}')">×</div>
+    </div>
+  </div>
+  ${c.date?`<div style="font-family:var(--mono);font-size:9px;color:var(--t2);margin-top:7px">${c.date}</div>`:''}
+</div>`;}
+function openKM(col){curKC=col;om('m-kanban');}
+function addKB(){const t=document.getElementById('kbt').value.trim();if(!t)return;
+  kanban.push({id:Date.now()+'',title:t,cat:document.getElementById('kbc').value,date:document.getElementById('kbd').value,col:curKC});
+  sv('kb',kanban);document.getElementById('kbt').value='';document.getElementById('kbd').value='';cm('m-kanban');renderKanban();}
+function mvKB(id,nc){const c=kanban.find(c=>c.id===id);if(c){c.col=nc;sv('kb',kanban);renderKanban();}}
+function delKB(id){kanban=kanban.filter(c=>c.id!==id);sv('kb',kanban);renderKanban();}
+
+/* PROJECTS */
+function renderProjs(){
+  const el=document.getElementById('proj-list');
+  if(!projs.length){el.innerHTML='<div style="color:var(--t2);font-size:13px;padding:20px 0;text-align:center">暂无项目，点击右上角新建</div>';return;}
+  el.innerHTML=projs.map(p=>{
+    const dc=(p.steps||[]).filter(s=>s.done).length;
+    const pct=p.steps&&p.steps.length?Math.round(dc/p.steps.length*100):p.pct||0;p.pct=pct;
+    return `<div class="pcard">
+      <div class="ph">
+        <div class="pname">${esc(p.name)}</div>
+        <div class="ppct">${pct}%</div>
+        <button class="btn btn-sm btn-d" onclick="delP('${p.id}')">删除</button>
+      </div>
+      ${p.desc?`<div class="pdesc">${esc(p.desc)}</div>`:''}
+      <div class="pbar" style="margin-bottom:14px"><div class="pfill" style="width:${pct}%;background:${pct===100?'var(--teal)':'var(--blue)'}"></div></div>
+      <div class="psteps">${(p.steps||[]).map((s,i)=>`<div class="psi">
+        <div class="psc ${s.done?'ck':''}" onclick="togS('${p.id}',${i})"></div>
+        <span class="psl ${s.done?'ck':''}">${esc(s.label)}</span>
+      </div>`).join('')}</div>
+      <div class="pmeta">${p.start?`<span>开始 ${p.start}</span>`:''}${p.end?`<span>截止 ${p.end}</span>`:''}</div>
+    </div>`;}).join('');
+}
+function addProj(){const n=document.getElementById('pn').value.trim();if(!n)return;
+  const sr=document.getElementById('ps').value.trim();
+  const steps=sr?sr.split('\n').filter(s=>s.trim()).map(s=>({label:s.trim(),done:false})):[];
+  projs.push({id:Date.now()+'',name:n,desc:document.getElementById('pd').value.trim(),steps,pct:0,start:document.getElementById('pst').value,end:document.getElementById('pen').value});
+  sv('p',projs);['pn','pd','ps','pst','pen'].forEach(id=>document.getElementById(id).value='');
+  cm('m-project');renderProjs();badges();}
+function togS(pid,i){const p=projs.find(p=>p.id===pid);if(p&&p.steps[i]){p.steps[i].done=!p.steps[i].done;sv('p',projs);renderProjs();}}
+function delP(id){projs=projs.filter(p=>p.id!==id);sv('p',projs);renderProjs();badges();}
+
+/* KOL */
+const kColors=['#2563eb22','#0d948822','#7c3aed22','#d9770622','#16a34a22'];
+const kTxtC=['var(--blue)','var(--teal)','var(--violet)','var(--amber)','var(--green)'];
+function renderKols(){
+  document.getElementById('kol-grid').innerHTML=kols.map((k,i)=>`
+    <div class="kcard2">
+      <div class="kh">
+        <div class="kav" style="background:${kColors[i%5]};color:${kTxtC[i%5]}">${k.name.slice(0,2).toUpperCase()}</div>
+        <div style="flex:1"><div class="kn">${esc(k.name)}</div><div class="kpl">${k.platform}</div></div>
+        <span class="kst s-${k.status}">${stsL[k.status]||k.status}</span>
+      </div>
+      <div class="kdet">
+        ${k.fans?`<div class="krow"><span class="kkey">粉丝量</span><span>${esc(k.fans)}</span></div>`:''}
+        ${k.brief?`<div class="krow"><span class="kkey">合作</span><span>${esc(k.brief)}</span></div>`:''}
+      </div>
+      ${k.note?`<div class="knote">${esc(k.note)}</div>`:''}
+      <div style="display:flex;gap:6px;margin-top:11px">
+        <select onchange="chKS('${k.id}',this.value)" style="flex:1;font-size:11px">
+          ${Object.entries(stsL).map(([v,l])=>`<option value="${v}"${k.status===v?' selected':''}>${l}</option>`).join('')}
+        </select>
+        <button class="btn btn-sm btn-d" onclick="delK('${k.id}')">删除</button>
+      </div>
+    </div>`).join('')+`<div class="kadd2" onclick="om('m-kol')">
+      <div style="font-size:22px;color:var(--t2)">+</div>
+      <div style="font-size:12px;color:var(--t2);font-family:var(--mono)">添加 KOL</div>
+    </div>`;
+}
+function addKol(){const n=document.getElementById('kn').value.trim();if(!n)return;
+  kols.push({id:Date.now()+'',name:n,platform:document.getElementById('kp').value,fans:document.getElementById('kf').value,
+    status:document.getElementById('ks').value,brief:document.getElementById('kb2').value,note:document.getElementById('kno').value});
+  sv('k',kols);['kn','kf','kb2','kno'].forEach(id=>document.getElementById(id).value='');cm('m-kol');renderKols();badges();}
+function chKS(id,s){const k=kols.find(k=>k.id===id);if(k){k.status=s;sv('k',kols);renderKols();}}
+function delK(id){kols=kols.filter(k=>k.id!==id);sv('k',kols);renderKols();badges();}
+
+/* CALENDAR */
+let calY=today.getFullYear(),calM2=today.getMonth();
+function renderCal(){
+  document.getElementById('calM').textContent=`${calY}年 ${MZH[calM2]}`;
+  const fd2=new Date(calY,calM2,1);let sdow=fd2.getDay();sdow=sdow===0?6:sdow-1;
+  const dim=new Date(calY,calM2+1,0).getDate();
+  const pd=new Date(calY,calM2,0).getDate();
+  const cells=[];
+  for(let i=0;i<sdow;i++)cells.push({d:pd-sdow+1+i,o:true});
+  for(let d=1;d<=dim;d++)cells.push({d,o:false});
+  while(cells.length%7)cells.push({d:cells.length-dim-sdow+1,o:true});
+  document.getElementById('cal-body').innerHTML=cells.map(cell=>{
+    const ds=cell.o?'':`${calY}-${pad(calM2+1)}-${pad(cell.d)}`;
+    const evs=ds?calEvs.filter(e=>e.date===ds):[];
+    const isTd=ds===tStr;
+    return `<div class="ccell ${cell.o?'om':''} ${isTd?'today':''}" onclick="${ds?`openCalMD('${ds}')`:''}" >
+      <div class="cnum">${cell.d}</div>
+      ${evs.map(e=>`<div class="cev ${e.type}" title="${esc(e.title)}">${esc(e.title)}</div>`).join('')}
+    </div>`;}).join('');
+}
+function calPrev(){calM2--;if(calM2<0){calM2=11;calY--;}renderCal();}
+function calNext(){calM2++;if(calM2>11){calM2=0;calY++;}renderCal();}
+function openCalM(){document.getElementById('cd').value=tStr;om('m-cal');}
+function openCalMD(d){document.getElementById('cd').value=d;om('m-cal');}
+function addCal(){const t=document.getElementById('ct').value.trim();if(!t)return;
+  calEvs.push({id:Date.now()+'',title:t,type:document.getElementById('cty').value,date:document.getElementById('cd').value});
+  sv('c',calEvs);document.getElementById('ct').value='';cm('m-cal');renderCal();}
+
+/* OKR */
+const calcOP=o=>o.krs.length?Math.round(o.krs.reduce((s,k)=>s+k.pct,0)/o.krs.length):0;
+function renderOkr(){
+  const el=document.getElementById('okr-wrap');
+  if(!okrs.length){el.innerHTML='<div style="color:var(--t2);font-size:13px;padding:20px 0;text-align:center">暂无目标，点击右上角新建</div>';return;}
+  const periods=[...new Set(okrs.map(o=>o.period))];
+  el.innerHTML=periods.map(per=>`<div class="okrsec">
+    <div class="okrp">${per}</div>
+    ${okrs.filter(o=>o.period===per).map(o=>{const pct=calcOP(o);return `<div class="obj">
+      <div class="ot">${esc(o.obj)}</div>
+      <div class="op">${pct}% 完成</div>
+      <div class="pbar" style="margin-bottom:14px"><div class="pfill" style="width:${pct}%;background:${pct>=80?'var(--teal)':'var(--blue)'}"></div></div>
+      <div class="krlist">${o.krs.map((kr,i)=>`<div class="kri">
+        <div class="krl">${esc(kr.label)}</div>
+        <div class="krbar"><div class="krfill" style="width:${kr.pct}%"></div></div>
+        <div class="krp">${kr.pct}%</div>
+        <input type="range" min="0" max="100" value="${kr.pct}" step="1" oninput="updKR('${o.id}',${i},this.value)">
+      </div>`).join('')}</div>
+      <div style="margin-top:11px;display:flex;justify-content:flex-end">
+        <button class="btn btn-sm btn-d" onclick="delO('${o.id}')">删除</button>
+      </div>
+    </div>`;}).join('')}
+  </div>`).join('');
+}
+function addOkr(){const obj=document.getElementById('oo').value.trim();if(!obj)return;
+  const kr=document.getElementById('okrs').value.trim();
+  const krs=kr?kr.split('\n').filter(s=>s.trim()).map(s=>({label:s.trim(),pct:0})):[];
+  okrs.push({id:Date.now()+'',obj,krs,period:document.getElementById('opr').value});
+  sv('o',okrs);document.getElementById('oo').value='';document.getElementById('okrs').value='';cm('m-okr');renderOkr();}
+function updKR(oid,i,v){const o=okrs.find(o=>o.id===oid);if(o&&o.krs[i]){o.krs[i].pct=parseInt(v);sv('o',okrs);renderOkr();}}
+function delO(id){okrs=okrs.filter(o=>o.id!==id);sv('o',okrs);renderOkr();}
+
+/* DIARY */
+let selD=tStr;
+const mOpts=['😊 充实','😐 普通','😅 辛苦','😴 疲惫','🔥 高效'];
+function renderDiary(){
+  if(!diary.find(d=>d.date===tStr))diary.unshift({date:tStr,mood:'',content:'',plan:'',problem:''});
+  diary.sort((a,b)=>b.date<a.date?-1:1);sv('d',diary);
+  document.getElementById('d-list').innerHTML=diary.map(d=>`
+    <div class="ddi ${d.date===selD?'on':''}" onclick="selDiary('${d.date}')">
+      <div class="ddbig">${d.date.slice(8)}</div>
+      <div class="ddsub">${d.date.slice(0,7)}</div>
+      ${d.content?`<div class="dsnip">${esc(d.content).slice(0,26)}…</div>`:''}
+    </div>`).join('');
+  renderDE();
+}
+function selDiary(d){selD=d;renderDiary();}
+function newDiary(){const d=prompt('输入日期 (YYYY-MM-DD)：',tStr);if(!d)return;
+  if(!diary.find(e=>e.date===d))diary.push({date:d,mood:'',content:'',plan:'',problem:''});
+  selD=d;renderDiary();}
+function renderDE(){
+  const e=diary.find(d=>d.date===selD)||{date:selD,mood:'',content:'',plan:'',problem:''};
+  const wd=DZH[new Date(selD).getDay()];
+  document.getElementById('d-editor').innerHTML=`
+    <div class="dedate">${selD} &nbsp;<span style="font-size:14px;color:var(--t2);font-weight:400">${wd}</span></div>
+    <div class="mrow">
+      <span class="mlbl">状态</span>
+      ${mOpts.map(m=>`<div class="mbtn ${e.mood===m?'on':''}" onclick="setMood('${m}')">${m}</div>`).join('')}
+    </div>
+    <div><div class="dslbl">今日记录 / 复盘</div>
+      <textarea id="dc" rows="6" placeholder="记录今天做了什么、遇到什么，有什么收获…">${esc(e.content)}</textarea></div>
+    <div><div class="dslbl">明日计划</div>
+      <textarea id="dpl" rows="3" placeholder="明天要做的事情…">${esc(e.plan)}</textarea></div>
+    <div><div class="dslbl">遇到的问题</div>
+      <textarea id="dpr" rows="2" placeholder="记录待解决的问题或跟进事项…">${esc(e.problem)}</textarea></div>
+    <div style="display:flex;justify-content:space-between;align-items:center;padding-top:4px">
+      <button class="btn btn-sm btn-d" onclick="delD('${selD}')">删除此条</button>
+      <button class="btn btn-p" onclick="saveD()" id="dSave">保存日记</button>
+    </div>`;
+}
+function setMood(m){const e=diary.find(d=>d.date===selD);if(e){e.mood=m;sv('d',diary);renderDE();}}
+function saveD(){
+  let e=diary.find(d=>d.date===selD);
+  if(!e){e={date:selD,mood:'',content:'',plan:'',problem:''};diary.push(e);}
+  e.content=document.getElementById('dc').value;
+  e.plan=document.getElementById('dpl').value;
+  e.problem=document.getElementById('dpr').value;
+  sv('d',diary);
+  const b=document.getElementById('dSave');
+  b.textContent='已保存 ✓';b.style.cssText='background:var(--teal-s);border-color:rgba(13,148,136,.3);color:var(--teal)';
+  setTimeout(()=>{b.textContent='保存日记';b.style.cssText='';},1800);
+  renderDiary();
+}
+function delD(d){if(!confirm('确认删除此条日记？'))return;
+  diary=diary.filter(e=>e.date!==d);sv('d',diary);
+  selD=diary.length?diary[0].date:tStr;renderDiary();}
+
+/* MODALS */
+function om(id){document.getElementById(id).classList.add('open');}
+function cm(id){document.getElementById(id).classList.remove('open');}
+document.querySelectorAll('.ov').forEach(o=>o.addEventListener('click',e=>{if(e.target===o)o.classList.remove('open');}));
+
+function badges(){
+  document.getElementById('nb-t').textContent=todos.filter(t=>!t.done).length;
+  document.getElementById('nb-p').textContent=projs.length;
+  document.getElementById('nb-k').textContent=kols.length;
+}
+
+/* SEED */
+function seed(){
+  if(localStorage.getItem('mg_v3'))return;
+  todos=[
+    {id:'t1',title:'检查 TikTok & Instagram 评论和私信',cat:'social',priority:'high',date:tStr,done:false},
+    {id:'t2',title:'核对本周内容日历发布计划',cat:'content',priority:'high',date:tStr,done:false},
+    {id:'t3',title:'跟进 PA 数据收集进度',cat:'client',priority:'mid',date:tStr,done:false},
+    {id:'t4',title:'联系目标 KOL 发起合作邀请',cat:'kol',priority:'mid',date:tStr,done:false},
+    {id:'t5',title:'整理 MG 双周汇报 PPT',cat:'client',priority:'high',date:'',done:false},
+  ];
+  kanban=[
+    {id:'k1',title:'制定下周内容排期',cat:'content',date:'',col:'todo'},
+    {id:'k2',title:'寻找3-5位 KOL 候选',cat:'kol',date:'',col:'todo'},
+    {id:'k3',title:'每日社媒巡查',cat:'social',date:'',col:'doing'},
+    {id:'k4',title:'双周数据汇报准备',cat:'client',date:'',col:'doing'},
+    {id:'k5',title:'熟悉五大职责和工作流程',cat:'content',date:'',col:'done'},
+  ];
+  projs=[
+    {id:'p1',name:'内容矩阵建设',desc:'搭建 TikTok & Instagram 内容发布体系',pct:20,
+     steps:[{label:'分析现有账号内容风格',done:true},{label:'制定内容日历模板',done:false},{label:'建立上传检查清单',done:false},{label:'完成第一批内容上线',done:false}],start:tStr,end:''},
+    {id:'p2',name:'KOL 合作计划',desc:'寻找并确认首批合作 KOL',pct:0,
+     steps:[{label:'整理品牌调性关键词',done:false},{label:'筛选10位候选KOL',done:false},{label:'发送合作邀请',done:false},{label:'确认首批3位KOL',done:false}],start:tStr,end:''},
+  ];
+  kols=[{id:'kl1',name:'待定KOL',platform:'TikTok',fans:'',status:'pending',brief:'待确认',note:'入职后开始筛选 KOL 列表'}];
+  okrs=[
+    {id:'o1',obj:'建立 MG 内容运营体系',period:'本月',krs:[{label:'完成20条内容上线',pct:0},{label:'建立内容日历模板',pct:0},{label:'完成3次直播执行',pct:0}]},
+    {id:'o2',obj:'启动 KOL 合作计划',period:'本月',krs:[{label:'联系10位目标KOL',pct:0},{label:'确认3位合作KOL',pct:0},{label:'完成首次KOL内容交付',pct:0}]},
+  ];
+  diary=[{date:tStr,mood:'😊 充实',content:'入职第一天，熟悉了 MG 项目的五大职责和工作流程。期待后续的工作！',plan:'明天开始巡查社媒评论，熟悉账号现状。',problem:''}];
+  sv('t',todos);sv('kb',kanban);sv('p',projs);sv('k',kols);sv('c',calEvs);sv('o',okrs);sv('d',diary);
+  localStorage.setItem('mg_v3','1');
+}
+
+seed();initDate();
+document.getElementById('td').value=tStr;
+renderDash();badges();
+</script>
+</body>
+</html>
